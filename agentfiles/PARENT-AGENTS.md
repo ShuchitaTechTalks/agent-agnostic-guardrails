@@ -1,26 +1,33 @@
 # AGENTS.md — Spring Boot Coding Standards
 
-Source of truth for AI coding agents. Enforced by Checkstyle, SpotBugs, ArchUnit.
-Layer-specific rules live in nested `AGENTS.md` files under each package.
+Source of truth for AI coding agents. Checkstyle, SpotBugs, ArchUnit and JaCoCo enforce only part of it; follow the rest yourself.
+Layer-specific rules live in nested `AGENTS.md` files under `src/main/java/javaone/demo/`. Read the matching one before writing that layer's code or tests.
+
+## Working With These Rules
+
+- Read this file and the matching layer file before writing code.
+- If you cannot or do not apply a rule, say so in your summary with the reason.
+- If two rules, or a rule and a build check, conflict, report it.
+- Do not refactor existing code to match these rules unless asked; list the gaps instead.
 
 ## Project Overview
 
-- Spring Boot 3.2.x, Java 21, Maven
+- Spring Boot 4.2.x, Java 27, Maven 3.10.3
 - Layered architecture: Controller → Service → Repository
 - JPA / H2 (dev), PostgreSQL (prod)
 
 ## Build Commands
 
 ```bash
-./mvnw verify              # Full build with all quality checks
-./mvnw test                # Unit + architecture tests only
-./mvnw checkstyle:check    # Checkstyle only
-./mvnw spotbugs:check      # SpotBugs only
+mvn verify                    # Full build with all quality checks
+mvn test                      # Checkstyle + unit and architecture tests
+mvn checkstyle:check          # Checkstyle only
+mvn compile spotbugs:check    # SpotBugs only
 ```
 
 ## Definition of Done
 
-Run `./mvnw verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle, SpotBugs, or ArchUnit violation; do not skip or suppress without documented justification.
+Run `mvn verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle, SpotBugs, or ArchUnit violation; do not skip or suppress without documented justification.
 
 ## Logging
 
@@ -37,9 +44,9 @@ Run `./mvnw verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle,
 ## Coding Rules
 
 - Constructor injection only — never `@Autowired` on fields. Use `private final` + `@RequiredArgsConstructor`.
-- All domain exceptions extend `CustomException` (`RuntimeException`). Centralized handling via `@RestControllerAdvice` + `@ExceptionHandler`. Exception classes in `exception` package.
+- All domain exceptions extend `CustomException` (`RuntimeException`). Centralized handling in one `@RestControllerAdvice` class named `GlobalExceptionHandler` (rename or extend an existing handler; do not add a second). Exception classes in `exception` package.
 - JavaDoc on all public classes, interfaces, methods. Include `@param`, `@return`, `@throws`.
-- Return `Optional<T>` instead of `null`. Use `.orElseThrow()`/`.orElse()` — never bare `.get()`. Annotate `@NonNull`/`@Nullable` where needed.
+- Return `Optional<T>` instead of `null`. Use `.orElseThrow()`/`.orElse()` — never bare `.get()`. Annotate nullness with JSpecify (`org.jspecify.annotations`) where needed.
 - Refer to `checkstyle.xml` and `checkstyle-suppressions.xml` for style details.
 
 ## Architecture (ArchUnit)
@@ -53,6 +60,7 @@ Run `./mvnw verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle,
 
 ## Security
 
+- Require authentication on mutating endpoints. If the project has no Spring Security, ask before adding it and flag the endpoints as unprotected.
 - No credentials in source — use env vars or Vault.
 - Deny by default for CORS origins, methods, headers.
 - Restrict Actuator to required endpoints; never expose sensitive endpoints publicly.
@@ -62,7 +70,13 @@ Run `./mvnw verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle,
 - All list/search APIs must support pagination (`Pageable`) with safe defaults and max page size cap.
 - Set explicit timeouts for outbound HTTP/DB calls; no infinite waits.
 
-## Java 21
+## Spring Boot 4
+
+- Jackson 3: use `tools.jackson` packages for databind and core (annotations stay in `com.fasterxml.jackson.annotation`).
+- Use `spring-boot-starter-webmvc`, not `spring-boot-starter-web`.
+- Test slices need `spring-boot-starter-webmvc-test` and `spring-boot-starter-data-jpa-test`.
+
+## Java 27
 
 - Prefer `record` for immutable DTOs/value carriers.
 - Use pattern matching and switch expressions where they improve readability.
@@ -72,11 +86,11 @@ Run `./mvnw verify` — it must exit with `BUILD SUCCESS`. Fix every Checkstyle,
 ## Testing
 
 - Test class mirrors source: `BookServiceImplTest`, `BookControllerTest`.
-- Method name: `methodName_stateUnderTest_expectedBehavior`.
-- Use Arrange/Act/Assert sections.
+- Method name: `methodName_stateUnderTest_expectedBehavior` (tests only; Checkstyle does not scan test sources).
+- Mark `// Arrange`, `// Act`, `// Assert` sections (`// Act & Assert` when one statement does both).
 - Every new public method in `service`/`controller` must have at least one test.
 - Assert on behaviour/output, not internal implementation.
 - Never use `Thread.sleep` — use Awaitility for async.
 - No shared mutable state between tests.
-- Coverage minimums (JaCoCo): 80% line, 80% branch. Excluded: `model`, `dto`, `exception` packages and main app class.
+- Coverage minimums (JaCoCo): 80% line, 80% branch. Excluded: main app class only (plus Lombok-generated code).
 - Layer-specific testing rules live in each layer's `AGENTS.md`.

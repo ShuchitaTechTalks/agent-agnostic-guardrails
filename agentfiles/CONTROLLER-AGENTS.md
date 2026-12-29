@@ -31,8 +31,8 @@ Rules for `controller` package. Extends root `AGENTS.md`.
 
 ## Testing
 
-- Use `@WebMvcTest(XController.class)` — loads only web layer, not full context.
-- Mock all service dependencies with `@MockBean`.
+- Use `@WebMvcTest(XController.class)` (`org.springframework.boot.webmvc.test.autoconfigure`) — loads only web layer, not full context.
+- Mock all service dependencies with `@MockitoBean`.
 - Test every HTTP status code the endpoint can return (200, 201, 204, 400, 404).
 - Use `MockMvc.perform(...)` + `.andExpect(status().isXxx())` and `.andExpect(jsonPath(...))`.
 - Never use `@SpringBootTest` for controller unit tests.

@@ -42,7 +42,7 @@ Rules for `repository` package. Extends root `AGENTS.md`.
 
 ## Testing
 
-- Use `@DataJpaTest` — loads only JPA slice (H2 in-memory), no full context.
+- Use `@DataJpaTest` (`org.springframework.boot.data.jpa.test.autoconfigure`) — loads only JPA slice (H2 in-memory), no full context.
 - Test every custom `@Query` method; do not test Spring Data derived methods.
 - Verify `Optional.empty()` is returned correctly for non-existent records.
-- Use `@Sql` or `TestEntityManager` to seed data — never rely on pre-existing state.
+- Use `@Sql` or `TestEntityManager` (`org.springframework.boot.jpa.test.autoconfigure`) to seed data — never rely on pre-existing state.
