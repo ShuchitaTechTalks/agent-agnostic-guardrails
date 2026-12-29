@@ -44,7 +44,7 @@ style: |
 - 🚨 No accountability for code quality
 - 🔀 Prompt changes = different outputs
 
-**Result:** Production code that's hard to review, maintain, and validate.
+**Risk:** Code that's hard to review, maintain, and validate.
 
 ---
 
@@ -65,7 +65,7 @@ style: |
               ▼
     ┌──────────────────────┐
     │ Production Code      │
-    │ (Consistent Quality) │
+    │ (Shared Standards)   │
     └──────────────────────┘
 ```
 
@@ -161,6 +161,8 @@ A **human-readable, machine-executable** format for defining coding standards.
       |           +-- UserService.java  <-- file being generated
 ```
 
+> Loading differs by agent: see the README support table
+
 > Rules **merge top-down** — nearest `AGENTS.md` overrides parent on conflict
 
 ---
@@ -173,7 +175,7 @@ A **human-readable, machine-executable** format for defining coding standards.
 - 📋 Standards exist only in documentation
 - 🤖 Agents might miss subtle requirements
 - 🔍 Manual review is slow and subjective
-- 🚨 Violations slip into commits
+- 🚨 Violations can slip into commits
 
 **The Solution:**
 - ✅ Automated, measurable quality metrics
@@ -192,13 +194,13 @@ A **human-readable, machine-executable** format for defining coding standards.
 
 ## Problem: Code Style Inconsistency
 
-**Without Standards:**
-- ❌ Inconsistent naming conventions
-- ❌ Varying indentation and formatting
-- ❌ Random brace placement
-- ❌ Difficult code reviews
+**Risks without checks:**
+- • Inconsistent naming conventions
+- • Varying indentation and formatting
+- • Random brace placement
+- • Difficult code reviews
 
-**Impact:** Maintenance nightmare, inconsistent codebase, Low Readability
+**Possible impact:** Maintenance nightmare, inconsistent codebase, Low Readability
 
 ---
 
@@ -215,14 +217,14 @@ A **human-readable, machine-executable** format for defining coding standards.
 
 ## Problem: Runtime & Security Bugs
 
-**Without Standards:**
-- ❌ Null pointer exceptions
-- ❌ Resource leaks (unclosed streams)
-- ❌ Type casting errors
-- ❌ Integer overflow issues
-- ❌ Concurrency problems
+**Risks without checks:**
+- • Null pointer exceptions
+- • Resource leaks (unclosed streams)
+- • Type casting errors
+- • Integer overflow issues
+- • Concurrency problems
 
-**Impact:** Production outages, security breaches
+**Possible impact:** Production outages, security breaches
 
 ---
 
@@ -240,14 +242,14 @@ A **human-readable, machine-executable** format for defining coding standards.
 
 ## Problem: Architectural Violations
 
-**Without Standards:**
-- ❌ Circular dependencies
-- ❌ Layering violations
-- ❌ Unwanted module interactions
-- ❌ Business logic in wrong places
-- ❌ Coupling between unrelated components
+**Risks without checks:**
+- • Circular dependencies
+- • Layering violations
+- • Unwanted module interactions
+- • Business logic in wrong places
+- • Coupling between unrelated components
 
-**Impact:** Unmaintainable systems, difficult refactoring
+**Possible impact:** Unmaintainable systems, difficult refactoring
 
 ---
 
@@ -278,7 +280,7 @@ Mandatory validation tools integrated with this AGENTS.md:
 ## Integration Instructions
 1. Agent reads AGENTS.md as standard contract
 2. Agent generates code accordingly
-3. Build runs: ./mvnw verify
+3. Build runs: mvn verify
 4. If violations found → agent receives error report
 5. Agent regenerates fixes and retries
 ```
@@ -289,15 +291,15 @@ Mandatory validation tools integrated with this AGENTS.md:
 ## Key Benefits
 
 ✅ **Agent Independence**
-- Any coding agent produces consistent code
-- Agents become replaceable
+- Every agent gets the same written standards
+- Rules move with the code, not the tool
 
 ✅ **Build Accountability**
-- No code ships without passing standards
+- Checks can block failing code when CI enforces them
 - Metrics are objective, not subjective
 
 ✅ **Team Confidence**
-- Code reviews become predictable
+- Code reviews have a shared checklist
 - Maintenance is easier
 
 ✅ **Enterprise Ready**
@@ -321,13 +323,33 @@ Mandatory validation tools integrated with this AGENTS.md:
 
 ## Live Demo Roadmap
 
-1. 🤖 Display code generated using prompt for a crud API without Checkstyle, SpotBugs, ArchUnit or AGENTS.md file. 
+1. 🤖 Generate the project, then a Book CRUD API **without** any AGENTS.md file (build checks stay on)
 2. 🔍 Observe the code quality 
-3. ✍️ Now Write AGENTS.md with standards
-4. 🤖 Generate code with AGENTS.md file and Checkstyle, SpotBugs, ArchUnit.
-5. 🔧 Agent receives reads the plugin and AGENTS.md files.
-6. ✅ Agent generatescode.
-7. 📊 Compare code quality metrics
+3. ✍️ Copy in the AGENTS.md files and start a new session
+4. 🤖 Generate a Customer CRUD API **with** them
+5. 📊 Compare rule scores, violations and coverage
+
+---
+
+## What Our Experiment Showed
+
+| Measure | Without AGENTS.md | With AGENTS.md |
+|---|---|---|
+| Rules followed, of 22 | 8 | 18 |
+| Build and quality checks | Passed | Passed |
+
+> A green build did not reveal the difference.
+
+*One run each, Claude Sonnet 5.6, same session. Not a controlled test.*
+
+---
+
+## What We Learned
+
+- Write down team choices: interfaces, paging, exceptions, test names
+- Keep rules current: `@MockBean` no longer fits Spring Boot 4
+- Rules guide, checks enforce: required authentication was not added
+- Confirm your agent actually loads the files
 
 ---
 
@@ -380,5 +402,5 @@ Mandatory validation tools integrated with this AGENTS.md:
 - SpotBugs: https://spotbugs.readthedocs.io/
 - ArchUnit: https://www.archunit.org/
 
-**Let's make AI-generated code boring, predictable, and better quality.**
+**Let's make AI-generated code boring and easier to review.**
 
